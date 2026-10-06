@@ -50,6 +50,7 @@ public class DVSMemory {
 		public float dist;
 	}
 	List<BBox[]> bboxHistory = new();
+	HashSet<string> seenIDs = new();
 
 	Dictionary<string, object> outputMetadata;
 
@@ -174,8 +175,7 @@ public class DVSMemory {
 				DVConfig.outputFolder,
 				DVConfig.permutationFolder,
 				string.Join('_', permAtClose),
-				name)
-				.Replace('/', '\\');
+				name);
 
 		FinalizeWriteMetadata(dataPath); // do this immediately before awaiting, before things get deleted
 
@@ -304,6 +304,9 @@ public class DVSMemory {
 
 		outputMetadata["simtime"] = DVManager.Instance.Stopwatch.Elapsed.TotalSeconds;
 
+		// sub objects (inside groups, spawned traffic) also render ids, the post processor needs all of them
+		outputMetadata["uniqueids"] = ((string[])outputMetadata["uniqueids"]).Union(seenIDs).ToArray();
+
 		string json = JsonConvert.SerializeObject(outputMetadata, Formatting.Indented);
 
 		File.WriteAllText(jsonPath, json);
@@ -321,6 +324,23 @@ public class DVSMemory {
 			WorkingDirectory = Application.dataPath,
 			WindowStyle = ProcessWindowStyle.Maximized
 		};
+
+		// macos/linux: no cmd.exe or py launcher. python is $DVSIM_PYTHON, else the dvsim mamba env, else python3
+		if (Application.platform != RuntimePlatform.WindowsEditor) {
+			string python = Environment.GetEnvironmentVariable("DVSIM_PYTHON");
+			string envPython = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "miniforge3/envs/dvsim/bin/python");
+			if (string.IsNullOrEmpty(python))
+				python = File.Exists(envPython) ? envPython : "python3";
+
+			psi = new ProcessStartInfo {
+				FileName = python,
+				Arguments = $"\"{PostProcessPyFile.Replace('\\', '/')}\" \"{jsonPath}\"",
+				UseShellExecute = false,
+				WorkingDirectory = Application.dataPath,
+			};
+			// editor launched from finder/hub doesn't inherit shell PATH, ffmpeg is usually in homebrew
+			psi.EnvironmentVariables["PATH"] = $"/opt/homebrew/bin:/usr/local/bin:{Environment.GetEnvironmentVariable("PATH")}";
+		}
 
 		Log($"calling {psi.FileName} {psi.Arguments}");
 
@@ -360,6 +380,7 @@ public class DVSMemory {
 		var bboxes = new BBox[objs.Count];
 		for (int i = 0; i < objs.Count; i++) {
 			DVObject obj = objs[i];
+			seenIDs.Add(obj.ID.ToString());
 
 			InterBBox inter = obj.GenerateBBoxExact(camera);
 			BBox bbox = 

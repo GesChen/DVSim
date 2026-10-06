@@ -505,18 +505,18 @@ if __name__ == "__main__":
 
 	subprocess.Popen(
 		[sys.executable, __file__, "--worker", '1', jsonpath],
-		creationflags=subprocess.CREATE_NEW_CONSOLE,
+		creationflags=getattr(subprocess, 'CREATE_NEW_CONSOLE', 0), # windows only
 	)
 
 	
 	subprocess.Popen(
 		[sys.executable, __file__, "--worker", '2', jsonpath],
-		creationflags=subprocess.CREATE_NEW_CONSOLE,
+		creationflags=getattr(subprocess, 'CREATE_NEW_CONSOLE', 0), # windows only
 	)
 	
 	subprocess.Popen(
 		[sys.executable, __file__, "--worker", '3', jsonpath],
-		creationflags=subprocess.CREATE_NEW_CONSOLE,
+		creationflags=getattr(subprocess, 'CREATE_NEW_CONSOLE', 0), # windows only
 	)
 
 	processbin()

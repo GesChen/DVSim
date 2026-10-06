@@ -9,6 +9,7 @@ public class DVO_ObjectGroup : DVObject {
 	DVObject[] children;
 	public override void Init() {
 		children = transform.GetComponentsInChildren<DVObject>().Where(o => o.transform != transform).ToArray();
+		foreach (DVObject o in children) o.Init(); // children aren't immediate objects, so the manager never inits them
 	}
 
 	public override DVObject[] GetSubObjects() => children;

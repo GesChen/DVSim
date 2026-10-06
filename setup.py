@@ -48,22 +48,41 @@ def main():
         return
 
     # check blender exists
-    typical_blender_install = Path(r"C:\Program Files\Blender Foundation")
-    if not typical_blender_install.exists():
+    if sys.platform == 'darwin':
+        typical_blender_install = Path('/Applications/Blender.app')
+        blender_target = typical_blender_install / 'Contents/MacOS/Blender'
+    elif sys.platform.startswith('linux'):
+        found = shutil.which('blender')
+        typical_blender_install = Path(found).parent if found else Path('/usr/bin')
+        blender_target = Path(found) if found else typical_blender_install / 'blender'
+    else:
+        typical_blender_install = Path(r"C:\Program Files\Blender Foundation")
+        blender_target = typical_blender_install / "Blender 5.2/blender.exe"
+
+    if not typical_blender_install.exists() or not blender_target.exists():
         print('blender is not installed, or it is installed not at the typical system-wide location')
         print(f'some backend utility scripts rely on it being installed at {typical_blender_install}')
         print('either reinstall it there, or you may need to modify some source files')
     else:
-        blender_target = typical_blender_install / "Blender 5.2/blender.exe"
-        if not blender_target.exists():
-            print('blender is installed, but the version used internally (5.2) is not.')
+        try:
+            out = subprocess.run([str(blender_target), '--version'], capture_output=True, text=True).stdout
+            blender_ver = out.splitlines()[0] if out else 'unknown version'
+        except OSError:
+            blender_ver = 'unknown version'
+        if '5.2' not in blender_ver:
+            print(f'blender is installed ({blender_ver}), but the version used internally (5.2) is not.')
             print('either install 5.2, or you may need to modify some source files')
-        else: print('blender 5.2.0 installed')
-        
+        else: print(f'{blender_ver} installed')
+
     # check unity exists
     # print('checking unity')
     target_unity_version = '2022.3.62f2'
-    typical_unity_install = Path(r'C:\Program Files\Unity')
+    if sys.platform == 'darwin':
+        typical_unity_install = Path('/Applications/Unity')
+    elif sys.platform.startswith('linux'):
+        typical_unity_install = Path.home() / 'Unity'
+    else:
+        typical_unity_install = Path(r'C:\Program Files\Unity')
     if not typical_unity_install.exists():
         print(f'DVSim requires Unity to be installed. please install version {target_unity_version}')
         return
@@ -71,6 +90,14 @@ def main():
 
     # check unity ver
     typical_editor_install = typical_unity_install / 'Hub' / 'Editor' / target_unity_version
+
+    # standalone (non-hub) install on macos: /Applications/Unity/Unity.app
+    standalone_plist = typical_unity_install / 'Unity.app' / 'Contents' / 'Info.plist'
+    if not typical_editor_install.exists() and standalone_plist.exists():
+        import plistlib
+        with open(standalone_plist, 'rb') as f:
+            if plistlib.load(f).get('CFBundleVersion') == target_unity_version:
+                typical_editor_install = standalone_plist.parent.parent
 
     if not typical_editor_install.exists():
         print(f'unity version {target_unity_version} not present. DVSim was made for specifically this version, but it might work with others. if something breaks, install and switch to {target_unity_version}')
