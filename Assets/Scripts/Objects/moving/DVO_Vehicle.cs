@@ -30,6 +30,15 @@ public abstract class DVO_Vehicle : DVObject {
 		LowRes.Init();
 
 		Randomize();
+
+		// the visible meshes are on the lod parts, not the root, so pass the id down for the segmentation pass
+		foreach (var lod in new[] { HiRes, LowRes }) {
+			if (lod.renderer == null) continue;
+			var propertyBlock = new MaterialPropertyBlock();
+			lod.renderer.GetPropertyBlock(propertyBlock);
+			propertyBlock.SetInteger("_ID", unchecked((int)ID));
+			lod.renderer.SetPropertyBlock(propertyBlock);
+		}
 	}
 
 	protected abstract void InitVehicle();

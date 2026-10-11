@@ -1585,6 +1585,7 @@ MonoBehaviour:
   - {fileID: 1293237960}
   ImmediateObjects: []
   PermZeroTestRun: 1
+  TestPermutation: 0000000005000000000000000000000000000000
   Scene: {fileID: 473641386}
   ArmatureGroup: {fileID: 1520479875}
   Armatures: []
@@ -61030,6 +61031,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 1398984058}
   - {fileID: 5338768569568202563}
   - {fileID: 8837305366271902580}
   - {fileID: 1519598891}
@@ -61054,6 +61056,8 @@ MonoBehaviour:
   - Possibilities:
     - obj: {fileID: 199409456}
       probability: 1
+    - obj: {fileID: 1398984059}
+      probability: 1
   - Possibilities:
     - obj: {fileID: 6997336254303731652}
       probability: 1
@@ -61064,6 +61068,12 @@ MonoBehaviour:
     - obj: {fileID: 1519598892}
       probability: 1
     - obj: {fileID: 614802896}
+      probability: 1
+  - Possibilities:
+    - obj: {fileID: 199409456}
+      probability: 1
+  - Possibilities:
+    - obj: {fileID: 1398984059}
       probability: 1
   activeObjects: 
 --- !u!1 &1182800611
@@ -106383,6 +106393,99 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1396470125}
   m_Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1398984057
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1398984058}
+  - component: {fileID: 1398984059}
+  m_Layer: 0
+  m_Name: studio walkers
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1398984058
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1398984057}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1171441057}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1398984059
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1398984057}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8292ce4b4a1c8f4fbdcea6eb696e2c4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  LabelOverride: 
+  ID: 0
+  vehiclePrefab: {fileID: 2564064421236424805, guid: bb967b731db82c24c94b72998e9ad82f,
+    type: 3}
+  vehicleParent: {fileID: 1398984058}
+  globalY: 0.01
+  paths:
+  - name: behind near
+    color: {r: 0.1, g: 0.75, b: 1, a: 1}
+    keypoints:
+    - position: {x: -9, y: -3}
+      stopSign: 0
+    - position: {x: 9, y: -3}
+      stopSign: 0
+  - name: behind far
+    color: {r: 0.1, g: 0.75, b: 1, a: 1}
+    keypoints:
+    - position: {x: 9, y: -5.5}
+      stopSign: 0
+    - position: {x: -9, y: -5.5}
+      stopSign: 0
+  seed: 12345
+  prewarmSeconds: 20
+  bakeDuration: 30
+  bakeStepsPerSecond: 30
+  bakeStepsPerSecondSimulation: 100
+  minimumSpawnInterval: 1
+  maximumSpawnInterval: 5
+  maximumVehicles: 128
+  minimumSpeed: 1
+  maximumSpeed: 1.2
+  acceleration: 1
+  braking: 8
+  forcedSeparationRadius: 0.01
+  slowdownSuggestionRadius: 0.88
+  stopDuration: 1
+  stopApproachDistance: 5
+  previewMode: 1
+  previewTime: 0
+  drawPaths: 1
+  drawVehicleBounds: 0
+  useDebugExtra: 0
+  boundsColor: {r: 0.2, g: 1, b: 0.25, a: 1}
+  forcedRadiusColor: {r: 1, g: 0.65, b: 0.1, a: 1}
+  slowdownRadiusColor: {r: 1, g: 0.75, b: 0.1, a: 1}
+  bakedVehicles: []
+  bakedDuration: 0
+  selectedPathIndex: -1
+  selectedPointIndex: -1
 --- !u!1 &1401028936
 GameObject:
   m_ObjectHideFlags: 0

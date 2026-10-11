@@ -19,6 +19,8 @@ public class DVManager : Singleton<DVManager> {
 	public List<DVS> Sensors;
 	public List<DVObject> ImmediateObjects;
 	public bool PermZeroTestRun;
+	[Tooltip("Used by the test run instead of all zeros, one index per entry in Variables. Leave empty for all zeros")]
+	public int[] TestPermutation;
 
 	[Header("Scene")]
 	public Transform Scene;
@@ -60,15 +62,40 @@ public class DVManager : Singleton<DVManager> {
 		var random = new System.Random();
 		DVConfig.Seed = random.Next(int.MinValue, int.MaxValue);
 
+		int[] permutation = TestPermutation != null && TestPermutation.Length > 0
+			? TestPermutation
+			: Enumerable.Repeat(0, Variables.Count).ToArray();
+
+		if (PermZeroTestRun && !IsValidPermutation(permutation))
+			return; // before sensors open any output
+
 		InitSensors();
 
 		PrecomputeAllCurObjIDs();
 
 		if (PermZeroTestRun) {
-			LoadPermutation(Enumerable.Repeat(0, Variables.Count).ToArray(), 0);
+			LoadPermutation(permutation, 0);
 
 			StartCoroutine(SimulateCurrentScene());
 		}
+	}
+
+	bool IsValidPermutation(int[] permutation) {
+		if (permutation.Length != Variables.Count) {
+			Debug.LogError($"Test permutation needs {Variables.Count} numbers ({string.Join(", ", Variables.Select(v => v.name))}), got {permutation.Length}");
+			return false;
+		}
+
+		for (int i = 0; i < permutation.Length; i++) {
+			DVVariable variable = Variables[i];
+			int count = variable.Variations.Count > 0 ? variable.Variations.Count : variable.Objects.Count;
+			if (permutation[i] < 0 || permutation[i] >= count) {
+				Debug.LogError($"Test permutation index {permutation[i]} for {variable.name} is out of range, it has {count} choices (0-{count - 1})");
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	void InitSensors() {

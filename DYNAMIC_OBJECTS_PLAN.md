@@ -18,7 +18,14 @@ Terminology: "scene" = an environment inside `Assets/Scenes/Main.unity`
 - [x] Step 1 – balls in the studio (`rolling ball`, `bouncing ball`; verified in
       events, bboxes and the ID channel). Also fixed: IDs of objects inside sets were
       missing from `meta.json` `uniqueids`, which crashed the data.mkv worker.
-- [ ] Step 2 – walkers in the studio
+      Bouncing ball uses the Asset Store basketball (mesh in `Assets/Assets/balls`,
+      materials/textures in `Assets/Materials/balls/basketball`). Committed on branch
+      `macos-dynamic-objects` (3ab6b9f).
+- [x] Step 2 – walkers in the studio (`Objects/studio walkers`, two lanes behind the
+      human). Fixed walker IDs missing from the ID image and walker bboxes 100x off;
+      verified (walkers labelled in data.mkv, boxes at 5.6–12.1 m and moving).
+- [x] Scene switching: `Manager → Test Permutation` (see below); verified with
+      `0,5,0,0,0` writing to its own folder with walkers only.
 - [ ] Step 3 – make apartment 0 usable
 - [ ] Step 4 – TV in apartment 0
 - [ ] Step 5 – city cars
@@ -53,6 +60,27 @@ Terminology: "scene" = an environment inside `Assets/Scenes/Main.unity`
 ### Step 5 – City
 - Check whether the human is inside the city and clear of the car paths.
 - Reuse `moving cars` (+ `moving people`) which already have city paths.
+
+## Choosing a scene: Manager → Test Permutation
+
+`DVManager.TestPermutation` (used when `Perm Zero Test Run` is ticked) picks one index
+per group, in the order of the Manager's Variables list. Empty = all zeros. The output
+goes to `Assets/.Output/Permutations/<indices joined by _>/`, so different combinations
+no longer overwrite each other. Out-of-range indices are refused with a Console error.
+
+Indices are child order (or preset order for Objects): append new choices at the end
+instead of reordering, or existing numbers change meaning.
+
+| # | Group | Choices |
+|---|---|---|
+| 0 | Environment | 0 mocap studio · 1 Test Environment · 2 smaller mediumcity · 3 frl apartment3 · 4 apartment 0 · 5 warehouse · 6 gras · 7 parking lot |
+| 1 | Objects (presets) | 0 studio balls + walkers · 1 none · 2 test objects · 3 city people + cars · 4 studio balls only · 5 studio walkers only |
+| 2 | Animation | 0 captury test (1–3 reference missing files) |
+| 3 | Human Model | 0 SMPLX-mesh-neutral · 1 GenHuman |
+| 4 | Weather | 0 clear · 1 rain |
+
+Only environments 0, 1, 6, 7 contain the human at the origin; 3, 4, 5 must be moved first
+(see steps 3–5). Object presets are tied to a scene's coordinates.
 
 ## Organization
 

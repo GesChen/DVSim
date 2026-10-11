@@ -35,8 +35,9 @@ public class DVO_PedestrianPart : DVO_VehicleLOD {
 		smr.BakeMesh(bakeMesh);
 		bakeMesh.GetVertices(bakeVerts);
 
-		Vector3[] wsVerts = BBoxKeypoints.Select(k => bakeVerts[k]).ToArray();
-		transform.TransformPoints(wsVerts);
+		// BakeMesh ignores the renderer's scale (the smplx meshes are scaled 100x), so leave scale out here too
+		Matrix4x4 bakedToWorld = Matrix4x4.TRS(transform.position, transform.rotation, Vector3.one);
+		Vector3[] wsVerts = BBoxKeypoints.Select(k => bakedToWorld.MultiplyPoint3x4(bakeVerts[k])).ToArray();
 
 		Vector2 min = Vector2.positiveInfinity;
 		Vector2 max = Vector2.negativeInfinity;
