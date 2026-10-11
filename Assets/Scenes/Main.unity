@@ -1585,7 +1585,7 @@ MonoBehaviour:
   - {fileID: 1293237960}
   ImmediateObjects: []
   PermZeroTestRun: 1
-  TestPermutation: 0000000005000000000000000000000000000000
+  TestPermutation: 0400000001000000000000000000000000000000
   Scene: {fileID: 473641386}
   ArmatureGroup: {fileID: 1520479875}
   Armatures: []
@@ -179204,7 +179204,7 @@ Transform:
   m_GameObject: {fileID: 6105602245820306042}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 13.2, y: 0, z: 7.7}
+  m_LocalPosition: {x: 0.48, y: 0, z: -4.9}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:

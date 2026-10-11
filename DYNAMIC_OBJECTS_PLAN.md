@@ -26,7 +26,11 @@ Terminology: "scene" = an environment inside `Assets/Scenes/Main.unity`
       verified (walkers labelled in data.mkv, boxes at 5.6–12.1 m and moving).
 - [x] Scene switching: `Manager → Test Permutation` (see below); verified with
       `0,5,0,0,0` writing to its own folder with walkers only.
-- [ ] Step 3 – make apartment 0 usable
+- [x] Step 3 – apartment 0 moved to (0.48, 0, -4.9): human on open floor in the
+      living/dining room, camera 2.57 m in front with a clear view (verified, real
+      depth everywhere). Found with `Assets/Editor/FloorMapExport.cs`
+      (menu DVSim → Export Floor Map Of Selection → `Logs/floormap_<name>.txt`).
+      Clearance around the human is only ~1.0 m to the left; open floor ~3 m to the right.
 - [ ] Step 4 – TV in apartment 0
 - [ ] Step 5 – city cars
 
