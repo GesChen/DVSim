@@ -304,6 +304,7 @@ public class DVSMemory {
 		string jsonPath = Path.Combine(dataPath, DVConfig.metadataFileName);
 
 		outputMetadata["simtime"] = DVManager.Instance.Stopwatch.Elapsed.TotalSeconds;
+		outputMetadata["completed"] = DVManager.Instance.RunCompleted; // batch runs skip completed permutations
 
 		// sub objects (inside groups, spawned traffic) and dvobjects nested in environments also render ids,
 		// the post processor needs all of them

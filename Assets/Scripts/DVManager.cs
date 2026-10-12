@@ -19,6 +19,7 @@ public class DVManager : Singleton<DVManager> {
 	public List<DVS> Sensors;
 	public List<DVObject> ImmediateObjects;
 	public bool PermZeroTestRun;
+	public bool RunCompleted { get; private set; } // simulated to the end, written to meta.json as "completed"
 	[Tooltip("Used by the test run instead of all zeros, one index per entry in Variables. Leave empty for all zeros")]
 	public int[] TestPermutation;
 	[Tooltip("Stop each run after this many simulated seconds, 0 = full animation length")]
@@ -184,6 +185,7 @@ public class DVManager : Singleton<DVManager> {
 				// dont freeze the player
 				yield return new WaitForEndOfFrame();
 			}
+			RunCompleted = Time >= lengthSeconds * DVConfig.timeScale; // false if stopped early
 			Playing = false;
 		} finally { // ensure cleanup occurs
 			CleanupSensors();

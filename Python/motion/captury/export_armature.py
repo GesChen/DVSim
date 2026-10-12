@@ -38,15 +38,21 @@ def find_input_fbx(folder: Path) -> Path:
     return fbx_files[0]
 
 
-def main() -> None:
-    # optional segments: <clip-name> <start seconds> <end seconds>, each exported as <folder>_<clip-name>.fbx
-    if len(sys.argv) < 2 or (len(sys.argv) - 2) % 3 != 0:
-        raise SystemExit(
-            "Usage: py export_armature.py <input-folder-name> [<clip-name> <start-s> <end-s>]..."
-        )
+def read_segments(folder: Path) -> list[tuple[str, str, str]]:
+    """input/<name>/segments.txt: "<clip-name> <start-s> <end-s>" per line, '#' comments (see suggest_segments.py)"""
+    path = folder / "segments.txt"
+    if not path.is_file():
+        return []
+    segments = []
+    for line in path.read_text().splitlines():
+        line = line.split("#", 1)[0].strip()
+        if line:
+            name, start, end = line.split()
+            segments.append((name, start, end))
+    return segments
 
-    folder_name = sys.argv[1]
-    segments = [tuple(sys.argv[i:i + 3]) for i in range(2, len(sys.argv), 3)]
+
+def export(folder_name: str, segments: list[tuple[str, str, str]], skip_existing: bool = False) -> None:
     input_folder = INPUT_DIR / folder_name
 
     if not BLENDER_EXE.is_file():
@@ -71,6 +77,10 @@ def main() -> None:
         output_fbx = OUTPUT_DIR / f"{clip_name}.fbx"
         copied_fbx = COPY_OUTPUT_DIR / output_fbx.name
 
+        if skip_existing and copied_fbx.is_file():
+            print(f"Exists, skipped: {copied_fbx.name}")
+            continue
+
         command = [
             str(BLENDER_EXE),
             "--background",
@@ -94,6 +104,36 @@ def main() -> None:
         shutil.copy2(output_fbx, copied_fbx)
 
         print(f"Copied: {copied_fbx}")
+
+
+def main() -> None:
+    usage = (
+        "Usage: py export_armature.py <input-folder-name> [<clip-name> <start-s> <end-s>]...\n"
+        "       py export_armature.py --all\n"
+        "Without segments on the command line, input/<name>/segments.txt is used if present,\n"
+        "otherwise the whole recording is exported. --all exports every input folder that has a\n"
+        "segments.txt, skipping clips already in Assets/Resources/Mocap/captury."
+    )
+    if len(sys.argv) < 2:
+        raise SystemExit(usage)
+
+    if sys.argv[1] == "--all":
+        for folder in sorted(p for p in INPUT_DIR.iterdir() if p.is_dir()):
+            segments = read_segments(folder)
+            if not segments:
+                print(f"{folder.name}: no segments.txt, skipped (run suggest_segments.py first)")
+                continue
+            print(f"== {folder.name}")
+            export(folder.name, segments, skip_existing=True)
+        return
+
+    # optional segments: <clip-name> <start seconds> <end seconds>, each exported as <folder>_<clip-name>.fbx
+    if (len(sys.argv) - 2) % 3 != 0:
+        raise SystemExit(usage)
+
+    folder_name = sys.argv[1]
+    segments = [tuple(sys.argv[i:i + 3]) for i in range(2, len(sys.argv), 3)]
+    export(folder_name, segments or read_segments(INPUT_DIR / folder_name))
 
 
 if __name__ == "__main__":

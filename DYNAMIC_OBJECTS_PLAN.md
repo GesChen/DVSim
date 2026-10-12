@@ -44,7 +44,16 @@ Terminology: "scene" = an environment inside `Assets/Scenes/Main.unity`
       frl apartment3 moved to (3.48, 1.49, 3.27). Both verified (real depth everywhere).
 - [ ] Per-scene walkers for warehouse / frl apartment3 / apartment 0 (studio lanes
       hit racks / walls there); balls (preset 4) fit all three.
-- [ ] Optional: batch runner looping over the verified combinations.
+- [x] Batch runner (see "Batch runs"); verified with 3- and 2-line batches.
+- [x] Captury pipeline on macOS with segment trimming; Haowen_001 waves added.
+- [x] Captury automation (suggest_segments, export --all, Sync menu, batch ranges,
+      run previews); 16 predefined clips synced as Animation 6–21. Batch resume
+      ("completed" flag in meta.json) verified.
+- [x] Drone: `Objects/drone` set with `quad_drone` (`DVO_Drone`: random smooth path in a
+      box above the human from the run seed, banking, spinning propellers, one id/bbox);
+      presets 7 (drone) and 8 (studio balls + walkers + drone). Model/material/textures
+      extracted from the Asset Store DronePack to `Assets/Assets/drones` and
+      `Assets/Materials/drones` (1024 px PNG, URP Lit); the package itself is not committed.
 
 ## Steps
 
@@ -90,8 +99,8 @@ instead of reordering, or existing numbers change meaning.
 | # | Group | Choices |
 |---|---|---|
 | 0 | Environment | 0 mocap studio · 1 Test Environment · 2 smaller mediumcity · 3 frl apartment3 · 4 apartment 0 · 5 warehouse · 6 gras · 7 parking lot |
-| 1 | Objects (presets) | 0 studio balls + walkers · 1 none · 2 test objects · 3 city people + cars · 4 studio balls only · 5 studio walkers only · 6 apartment 0 TV |
-| 2 | Animation | 0 captury test (1–3 reference missing files) |
+| 1 | Objects (presets) | 0 studio balls + walkers · 1 none · 2 test objects · 3 city people + cars · 4 studio balls only · 5 studio walkers only · 6 apartment 0 TV · 7 drone · 8 studio balls + walkers + drone |
+| 2 | Animation | 0 captury test · 4 Haowen_001 wave_left · 5 Haowen_001 wave_right · 6–21 predefined captury clips (clap_hands … Wave, alphabetical) (1–3 reference missing files) |
 | 3 | Human Model | 0 SMPLX-mesh-neutral · 1 GenHuman |
 | 4 | Weather | 0 clear · 1 rain |
 
@@ -102,12 +111,12 @@ Verified combinations (Environment, Objects):
 
 | Environment | Objects presets |
 |---|---|
-| 0 mocap studio | 0, 1, 4, 5 |
+| 0 mocap studio | 0, 1, 4, 5, 7, 8 |
 | 2 city | 1, 3 |
-| 3 frl apartment3 | 1 (4 fits by floor map, not run yet) |
+| 3 frl apartment3 | 1, 4 |
 | 4 apartment 0 | 1, 6 |
-| 5 warehouse | 1 (4 fits by floor map, not run yet) |
-| 6 grass | 0, 1, 4, 5 |
+| 5 warehouse | 1, 4 |
+| 6 grass | 0, 1, 4, 5, 7 |
 | 7 parking lot | 0, 1, 4, 5 |
 
 ## Batch runs
@@ -117,22 +126,42 @@ Verified combinations (Environment, Objects):
 Test Permutation, plays, waits for the sensors to hand off to post-processing, stops,
 waits until post-processing removed its `postprocess.pending` markers, next line.
 `Manager → Max Simulated Seconds` caps each run (0 = full animation). Stop with
-**DVSim → Batch Run → Stop**. Keep Unity in front while it runs.
+**DVSim → Batch Run → Stop** (or by stopping Play). Keep Unity in front while it runs.
 
-## Adding a Captury recording
+Resuming: **Start (skip completed runs)** skips permutations whose run reached its end
+(`"completed": true` in meta.json, written by the sensor) and has all final outputs and
+no `postprocess.pending`. A stopped, crashed or interrupted batch therefore resumes by
+starting it again, also after restarting Unity. A run stopped early still gets
+post-processed but is marked incomplete and redone. **Start (overwrite existing runs)**
+redoes everything. Starting is refused while a post-process of a queued permutation is
+still running.
 
-1. Copy the raw Captury folder to `Python/motion/captury/input/<name>/` (git-ignored;
+## Adding Captury recordings
+
+1. Copy each raw Captury folder to `Python/motion/captury/input/<name>/` (git-ignored;
    not under `Assets/`, Unity would import the ~1 GB of videos).
-2. Find the gesture segments (camera videos `stream0X.avi`, or hand heights in Blender).
-3. Export only those segments:
-   `~/miniforge3/envs/dvsim/bin/python Python/motion/captury/export_armature.py <name> <clip> <start-s> <end-s> [...]`
-   → `Assets/Resources/Mocap/captury/<name>_<clip>.fbx` (and a copy in `output/`).
-   Without segments it exports the whole recording as `<name>.fbx`.
-4. In Unity duplicate `Animation/captury test`, move it to the bottom of `Animation`,
-   set `Anim Obj Asset Path` to `Mocap/captury/<name>_<clip>`.
+2. `python Python/motion/captury/suggest_segments.py --all` writes, per new recording,
+   `segments.txt` (suggested gesture time ranges from hand height/speed, cut-off ends
+   commented out) and `contact_sheet.png` (camera frames every 0.5 s). Check, rename
+   clips, adjust times. Format: `<clip-name> <start-s> <end-s>`, `#` comments.
+3. `python Python/motion/captury/export_armature.py --all` exports every listed segment
+   to `Assets/Resources/Mocap/captury/<name>_<clip>.fbx` (+ `output/`), skipping existing
+   ones. Single recording: `export_armature.py <name>` (uses its segments.txt, else the
+   whole recording) or `export_armature.py <name> <clip> <start> <end> ...`.
+4. Unity: **DVSim → Sync Captury Animations** appends an Animation entry per new clip
+   (settings copied from `captury test`, skeleton checked against it), then save.
+5. Batch lines accept ranges and `*`: `0,1,4-40,0,0` = every animation 4–40 in the studio.
+   Invalid combinations inside a range (e.g. animations whose clip is missing) are skipped
+   with a warning; an invalid plain line stops the batch before it starts.
+6. `python Python/events/run_previews.py` writes `preview.png` (10 frames) next to every
+   run's `color.mp4` for a quick visual check.
 
-Haowen_001: `wave_right` 0.5–3.6 s (big right-arm wave), `wave_left` 4.3–9.0 s
-(left-hand wave). The full 10 s recording is not exported.
+Compatibility (measured 2026-10-12): all 19 captury clips share the same 84-bone skeleton,
+root `root`, 60 fps. Performers differ (head-feet 1.42–1.53 m) and stood up to 0.3 m off
+the capture centre; auto-grounding (`useCustomOffset` off) puts the first-frame feet on
+the animation's floor spot, so every clip starts at the same place.
+
+Haowen_001: `wave_right` 0.5–3.6 s (Animation 5), `wave_left` 4.3–9.0 s (Animation 4).
 
 ## Organization
 
@@ -162,6 +191,10 @@ Objects
   next run overwrites the frames the previous post-process is still reading.
 - Keep test runs short; raw `frames/` + `data/` captures are ~1.7 GB per simulated second.
 - Commit new assets with their `.meta` files; check `git lfs status` before pushing.
+
+The drone flies around (0, 2.6, -1) ±2.5 m, ±0.5 m height: fine in the studio,
+warehouse, outdoors; too high for the apartments (ceilings ~2.5 m) unless its center /
+heightRange are lowered.
 
 ## Asset sources
 
