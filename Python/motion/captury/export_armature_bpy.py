@@ -8,7 +8,11 @@ import bpy
 from mathutils import Matrix
 
 sys.path.append(r"C:\Users\Henry\AppData\Local\Programs\Python\Python313\Lib\site-packages")
-from tqdm import tqdm 
+try:
+    from tqdm import tqdm
+except ImportError: # blender's bundled python has no tqdm, it's only a progress bar
+    def tqdm(iterable, **kwargs):
+        return iterable
 
 
 NEW_ROOT_BONE_NAME = "Root"
@@ -308,14 +312,16 @@ def normalize_bone_names(armature: bpy.types.Object) -> None:
 def main() -> None:
     arguments = get_arguments()
 
-    if len(arguments) != 2:
+    if len(arguments) not in (2, 4):
         raise SystemExit(
             "Usage: blender --background --python export_armature_bpy.py "
-            "-- <input.fbx> <output.fbx>"
+            "-- <input.fbx> <output.fbx> [<start seconds> <end seconds>]"
         )
 
     input_fbx = Path(arguments[0]).expanduser().resolve()
     output_fbx = Path(arguments[1]).expanduser().resolve()
+    # optional: only export this part of the recording, seconds from its first frame
+    trim = (float(arguments[2]), float(arguments[3])) if len(arguments) == 4 else None
 
     if not input_fbx.is_file():
         raise FileNotFoundError(f"Input FBX not found: {input_fbx}")
@@ -447,6 +453,17 @@ def main() -> None:
 
     scene.frame_set(frame_start)
     bpy.context.view_layer.update()
+
+    # the export bakes the scene frame range, so trimming = narrowing it after all the processing
+    if trim is not None:
+        fps = scene.render.fps / scene.render.fps_base
+        scene.frame_start = max(frame_start, frame_start + round(trim[0] * fps))
+        scene.frame_end = min(frame_end, frame_start + round(trim[1] * fps))
+        if scene.frame_end <= scene.frame_start:
+            raise RuntimeError(f"Empty trim range {trim} for frames {frame_start} - {frame_end}")
+        print(f"Trimmed export range: {scene.frame_start} - {scene.frame_end}")
+        scene.frame_set(scene.frame_start)
+        bpy.context.view_layer.update()
 
     bpy.ops.object.select_all(action="DESELECT")
     armature.hide_set(False)

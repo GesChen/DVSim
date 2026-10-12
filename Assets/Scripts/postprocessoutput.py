@@ -503,21 +503,31 @@ if __name__ == "__main__":
 
 		sys.exit()
 
-	subprocess.Popen(
-		[sys.executable, __file__, "--worker", '1', jsonpath],
-		creationflags=getattr(subprocess, 'CREATE_NEW_CONSOLE', 0), # windows only
-	)
+	# the sensor writes this marker before starting us; removing it once everything (workers
+	# included) is done tells the batch runner the next run can start
+	pendingmarker = path / "postprocess.pending"
+	workers = []
+	try:
+		workers.append(subprocess.Popen(
+			[sys.executable, __file__, "--worker", '1', jsonpath],
+			creationflags=getattr(subprocess, 'CREATE_NEW_CONSOLE', 0), # windows only
+		))
 
-	
-	subprocess.Popen(
-		[sys.executable, __file__, "--worker", '2', jsonpath],
-		creationflags=getattr(subprocess, 'CREATE_NEW_CONSOLE', 0), # windows only
-	)
-	
-	subprocess.Popen(
-		[sys.executable, __file__, "--worker", '3', jsonpath],
-		creationflags=getattr(subprocess, 'CREATE_NEW_CONSOLE', 0), # windows only
-	)
+		workers.append(subprocess.Popen(
+			[sys.executable, __file__, "--worker", '2', jsonpath],
+			creationflags=getattr(subprocess, 'CREATE_NEW_CONSOLE', 0), # windows only
+		))
 
-	processbin()
-	deletecapturebinary()
+		workers.append(subprocess.Popen(
+			[sys.executable, __file__, "--worker", '3', jsonpath],
+			creationflags=getattr(subprocess, 'CREATE_NEW_CONSOLE', 0), # windows only
+		))
+
+		processbin()
+		deletecapturebinary()
+	finally:
+		for w in workers:
+			if w.wait() != 0:
+				print(f"worker {w.args[3]} failed with exit code {w.returncode}")
+		pendingmarker.unlink(missing_ok=True)
+		print("all post processing done")

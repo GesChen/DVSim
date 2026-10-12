@@ -21,6 +21,10 @@ public class DVManager : Singleton<DVManager> {
 	public bool PermZeroTestRun;
 	[Tooltip("Used by the test run instead of all zeros, one index per entry in Variables. Leave empty for all zeros")]
 	public int[] TestPermutation;
+	[Tooltip("Stop each run after this many simulated seconds, 0 = full animation length")]
+	public float MaxSimulatedSeconds;
+	[Tooltip("DVSim > Batch Run > Start runs these one after another, one permutation per line like 0,0,0,0,0. Lines starting with # are ignored")]
+	[TextArea(3, 20)] public string BatchPermutations;
 
 	[Header("Scene")]
 	public Transform Scene;
@@ -167,7 +171,10 @@ public class DVManager : Singleton<DVManager> {
 
 		try {
 			Playing = true;
-			while (Time < CurrentSceneLengthSeconds * DVConfig.timeScale) {
+			double lengthSeconds = MaxSimulatedSeconds > 0
+				? Math.Min(CurrentSceneLengthSeconds, MaxSimulatedSeconds)
+				: CurrentSceneLengthSeconds;
+			while (Time < lengthSeconds * DVConfig.timeScale) {
 				if (Playing) {
 					for (int i = 0; i<5; i++)
 						Tick();

@@ -55,6 +55,7 @@ public class DVSMemory {
 	Dictionary<string, object> outputMetadata;
 
 	static readonly string PostProcessPyFile = "Scripts\\postprocessoutput.py";
+	public const string PostProcessPendingFile = "postprocess.pending";
 
 	void Log(object content) {
 		UnityEngine.Debug.Log($"[{name}] {content}");
@@ -346,7 +347,15 @@ public class DVSMemory {
 
 		Log($"calling {psi.FileName} {psi.Arguments}");
 
-		Process.Start(psi);
+		// removed by the post processor once it and its workers are done (batch runner waits on it)
+		string pendingPath = Path.Combine(dataPath, PostProcessPendingFile);
+		File.WriteAllText(pendingPath, DateTime.Now.ToString("o"));
+		try {
+			Process.Start(psi);
+		} catch {
+			File.Delete(pendingPath);
+			throw;
+		}
 	}
 
 	public void LogExtraData(ulong time) {

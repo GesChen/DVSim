@@ -7,14 +7,16 @@ from pathlib import Path
 
 
 BLENDER_EXE = Path(
-    r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
+    "/Applications/Blender.app/Contents/MacOS/Blender" if sys.platform == "darwin"
+    else r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
 )
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 INPUT_DIR = SCRIPT_DIR / "input"
 OUTPUT_DIR = SCRIPT_DIR / "output"
 
-COPY_OUTPUT_DIR = SCRIPT_DIR.parent.parent.parent / 'Assets/Assets/Mocap/captury/'
+# DVO_PoseAnim loads animations through Resources, e.g. AnimObjAssetPath "Mocap/captury/<name>"
+COPY_OUTPUT_DIR = SCRIPT_DIR.parent.parent.parent / 'Assets/Resources/Mocap/captury/'
 
 
 def find_input_fbx(folder: Path) -> Path:
@@ -37,12 +39,14 @@ def find_input_fbx(folder: Path) -> Path:
 
 
 def main() -> None:
-    if len(sys.argv) != 2:
+    # optional segments: <clip-name> <start seconds> <end seconds>, each exported as <folder>_<clip-name>.fbx
+    if len(sys.argv) < 2 or (len(sys.argv) - 2) % 3 != 0:
         raise SystemExit(
-            "Usage: py export_armature.py <input-folder-name>"
+            "Usage: py export_armature.py <input-folder-name> [<clip-name> <start-s> <end-s>]..."
         )
 
     folder_name = sys.argv[1]
+    segments = [tuple(sys.argv[i:i + 3]) for i in range(2, len(sys.argv), 3)]
     input_folder = INPUT_DIR / folder_name
 
     if not BLENDER_EXE.is_file():
@@ -61,31 +65,35 @@ def main() -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     COPY_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    output_fbx = OUTPUT_DIR / f"{folder_name}.fbx"
-    copied_fbx = COPY_OUTPUT_DIR / output_fbx.name
+    jobs = [(f"{folder_name}_{name}", [start, end]) for name, start, end in segments] or [(folder_name, [])]
 
-    command = [
-        str(BLENDER_EXE),
-        "--background",
-        "--factory-startup",
-        "--python",
-        str(bpy_script),
-        "--",
-        str(input_fbx),
-        str(output_fbx),
-    ]
+    for clip_name, trim in jobs:
+        output_fbx = OUTPUT_DIR / f"{clip_name}.fbx"
+        copied_fbx = COPY_OUTPUT_DIR / output_fbx.name
 
-    print(f"Input:  {input_fbx}")
-    print(f"Output: {output_fbx}")
+        command = [
+            str(BLENDER_EXE),
+            "--background",
+            "--factory-startup",
+            "--python",
+            str(bpy_script),
+            "--",
+            str(input_fbx),
+            str(output_fbx),
+            *trim,
+        ]
 
-    subprocess.run(command, check=True)
+        print(f"Input:  {input_fbx}")
+        print(f"Output: {output_fbx}" + (f" ({trim[0]}-{trim[1]} s)" if trim else ""))
 
-    if not output_fbx.is_file():
-        raise RuntimeError(f"Expected output was not created: {output_fbx}")
+        subprocess.run(command, check=True)
 
-    shutil.copy2(output_fbx, copied_fbx)
+        if not output_fbx.is_file():
+            raise RuntimeError(f"Expected output was not created: {output_fbx}")
 
-    print(f"Copied: {copied_fbx}")
+        shutil.copy2(output_fbx, copied_fbx)
+
+        print(f"Copied: {copied_fbx}")
 
 
 if __name__ == "__main__":

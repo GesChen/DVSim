@@ -110,6 +110,30 @@ Verified combinations (Environment, Objects):
 | 6 grass | 0, 1, 4, 5 |
 | 7 parking lot | 0, 1, 4, 5 |
 
+## Batch runs
+
+`Manager → Batch Permutations`: one permutation per line (`0,1,4,0,0`), `#` for comments.
+**DVSim → Batch Run → Start** validates every line first, then for each one: sets
+Test Permutation, plays, waits for the sensors to hand off to post-processing, stops,
+waits until post-processing removed its `postprocess.pending` markers, next line.
+`Manager → Max Simulated Seconds` caps each run (0 = full animation). Stop with
+**DVSim → Batch Run → Stop**. Keep Unity in front while it runs.
+
+## Adding a Captury recording
+
+1. Copy the raw Captury folder to `Python/motion/captury/input/<name>/` (git-ignored;
+   not under `Assets/`, Unity would import the ~1 GB of videos).
+2. Find the gesture segments (camera videos `stream0X.avi`, or hand heights in Blender).
+3. Export only those segments:
+   `~/miniforge3/envs/dvsim/bin/python Python/motion/captury/export_armature.py <name> <clip> <start-s> <end-s> [...]`
+   → `Assets/Resources/Mocap/captury/<name>_<clip>.fbx` (and a copy in `output/`).
+   Without segments it exports the whole recording as `<name>.fbx`.
+4. In Unity duplicate `Animation/captury test`, move it to the bottom of `Animation`,
+   set `Anim Obj Asset Path` to `Mocap/captury/<name>_<clip>`.
+
+Haowen_001: `wave_right` 0.5–3.6 s (big right-arm wave), `wave_left` 4.3–9.0 s
+(left-hand wave). The full 10 s recording is not exported.
+
 ## Organization
 
 One object set per scene, all direct children of `Objects`, each with
