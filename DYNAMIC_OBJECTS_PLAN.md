@@ -31,8 +31,20 @@ Terminology: "scene" = an environment inside `Assets/Scenes/Main.unity`
       depth everywhere). Found with `Assets/Editor/FloorMapExport.cs`
       (menu DVSim → Export Floor Map Of Selection → `Logs/floormap_<name>.txt`).
       Clearance around the human is only ~1.0 m to the left; open floor ~3 m to the right.
-- [ ] Step 4 – TV in apartment 0
-- [ ] Step 5 – city cars
+- [x] Step 4 – TV in apartment 0 (`Objects/apartment 0 dynamics`: tv stand, tv, tv screen
+      with `DVO_VideoScreen` playing `Resources/Videos/testpattern`; preset 6). Verified:
+      ~261 events/pixel on the screen, screen has its own ID (Lit + emission, not Unlit).
+- [x] Grass (6) and parking lot (7) work with the studio presets 0/4/5 (open ground,
+      day lighting with sun shadows). Fixed: DVObjects nested in environments (grass
+      plane, city library cars) are now registered in `uniqueids` too.
+- [x] Step 5 – city: human already on open sidewalk at the origin, no move; preset 3
+      (existing pedestrians + cars) verified, all labelled. City geometry carries the
+      environment's own ID (198061758) instead of 0.
+- [x] Warehouse moved to (-10.21, 0, -6.28) with `warehouse lighting` (same values);
+      frl apartment3 moved to (3.48, 1.49, 3.27). Both verified (real depth everywhere).
+- [ ] Per-scene walkers for warehouse / frl apartment3 / apartment 0 (studio lanes
+      hit racks / walls there); balls (preset 4) fit all three.
+- [ ] Optional: batch runner looping over the verified combinations.
 
 ## Steps
 
@@ -78,13 +90,25 @@ instead of reordering, or existing numbers change meaning.
 | # | Group | Choices |
 |---|---|---|
 | 0 | Environment | 0 mocap studio · 1 Test Environment · 2 smaller mediumcity · 3 frl apartment3 · 4 apartment 0 · 5 warehouse · 6 gras · 7 parking lot |
-| 1 | Objects (presets) | 0 studio balls + walkers · 1 none · 2 test objects · 3 city people + cars · 4 studio balls only · 5 studio walkers only |
+| 1 | Objects (presets) | 0 studio balls + walkers · 1 none · 2 test objects · 3 city people + cars · 4 studio balls only · 5 studio walkers only · 6 apartment 0 TV |
 | 2 | Animation | 0 captury test (1–3 reference missing files) |
 | 3 | Human Model | 0 SMPLX-mesh-neutral · 1 GenHuman |
 | 4 | Weather | 0 clear · 1 rain |
 
-Only environments 0, 1, 6, 7 contain the human at the origin; 3, 4, 5 must be moved first
-(see steps 3–5). Object presets are tied to a scene's coordinates.
+All environments now contain the human at the origin. Object presets are tied to a
+scene's coordinates.
+
+Verified combinations (Environment, Objects):
+
+| Environment | Objects presets |
+|---|---|
+| 0 mocap studio | 0, 1, 4, 5 |
+| 2 city | 1, 3 |
+| 3 frl apartment3 | 1 (4 fits by floor map, not run yet) |
+| 4 apartment 0 | 1, 6 |
+| 5 warehouse | 1 (4 fits by floor map, not run yet) |
+| 6 grass | 0, 1, 4, 5 |
+| 7 parking lot | 0, 1, 4, 5 |
 
 ## Organization
 

@@ -304,8 +304,10 @@ public class DVSMemory {
 
 		outputMetadata["simtime"] = DVManager.Instance.Stopwatch.Elapsed.TotalSeconds;
 
-		// sub objects (inside groups, spawned traffic) also render ids, the post processor needs all of them
-		outputMetadata["uniqueids"] = ((string[])outputMetadata["uniqueids"]).Union(seenIDs).ToArray();
+		// sub objects (inside groups, spawned traffic) and dvobjects nested in environments also render ids,
+		// the post processor needs all of them
+		var activeIDs = UnityEngine.Object.FindObjectsOfType<DVObject>().Select(o => o.ID.ToString());
+		outputMetadata["uniqueids"] = ((string[])outputMetadata["uniqueids"]).Union(seenIDs).Union(activeIDs).ToArray();
 
 		string json = JsonConvert.SerializeObject(outputMetadata, Formatting.Indented);
 
