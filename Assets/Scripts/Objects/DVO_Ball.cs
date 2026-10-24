@@ -18,6 +18,10 @@ public class DVO_Ball : DVObject {
 	[Header("Timing")]
 	public float timeOffset = 0f; // seconds, shifts where in its cycle the ball starts
 
+	[Header("Size")]
+	[Tooltip("0 = keep the transform's scale, otherwise scale the mesh to this diameter in meters at start (models come in odd units)")]
+	public float diameter = 0f;
+
 	Vector3 startPosition;
 	Quaternion startRotation;
 	Vector3 dir;
@@ -25,6 +29,12 @@ public class DVO_Ball : DVObject {
 	float radius;
 
 	public override void Init() {
+		if (diameter > 0 && filter != null && filter.sharedMesh != null) {
+			float meshDiameter = filter.sharedMesh.bounds.size.x;
+			Vector3 parentScale = transform.parent != null ? transform.parent.lossyScale : Vector3.one;
+			transform.localScale = Vector3.one * (diameter / Mathf.Max(meshDiameter * parentScale.x, 1e-6f));
+		}
+
 		startPosition = transform.position;
 		startRotation = transform.rotation;
 

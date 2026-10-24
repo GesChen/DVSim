@@ -61,6 +61,9 @@ Terminology: "scene" = an environment inside `Assets/Scenes/Main.unity`
 - [x] Tools: `Python/events/export_masks.py` (per-frame binary masks of the human or any
       label from data.mkv) and `Python/events/sample_video.py` (RGB | events | segmentation
       review videos).
+- [x] Rolling ball uses a soccer ball (mesh `Assets/Assets/balls/soccer_ball.fbx`, URP
+      materials `Assets/Materials/balls/soccer_ball/`); `DVO_Ball.diameter` scales a
+      mesh to a real size at start (0.22 m), whatever the model's units.
 - [x] Drone: `Objects/drone` set with `quad_drone` (`DVO_Drone`: random smooth path in a
       box above the human from the run seed, banking, spinning propellers, one id/bbox);
       presets 7 (drone) and 8 (studio balls + walkers + drone). Model/material/textures

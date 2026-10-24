@@ -1700,7 +1700,7 @@ MonoBehaviour:
   - {fileID: 1293237960}
   ImmediateObjects: []
   PermZeroTestRun: 1
-  TestPermutation: 000000000100000009000000000000000000000000000000
+  TestPermutation: 060000000700000008000000000000000000000002000000
   MaxSimulatedSeconds: 0
   BatchPermutations: '0,1,0,0,0,0
 
@@ -63043,6 +63043,7 @@ MonoBehaviour:
   bounceHeight: 1
   bouncePeriod: 0.9
   timeOffset: 0
+  diameter: 0
 --- !u!135 &1252929169
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -162567,7 +162568,7 @@ Transform:
   m_GameObject: {fileID: 2013354853}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -2.5, y: 0.15, z: -1}
+  m_LocalPosition: {x: -2.5, y: 0.11, z: -1}
   m_LocalScale: {x: 0.3, y: 0.3, z: 0.3}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -162593,6 +162594,7 @@ MonoBehaviour:
   bounceHeight: 0
   bouncePeriod: 1
   timeOffset: 0
+  diameter: 0.22
 --- !u!135 &2013354856
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -162634,7 +162636,8 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 7e53064687c42274aaff505a09087a69, type: 2}
+  - {fileID: 2100000, guid: 5e22ed665fb344f4baa14be4ad660c90, type: 2}
+  - {fileID: 2100000, guid: cdf3a27347b34c7fabe2715586ab5615, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -162663,7 +162666,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2013354853}
-  m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 4300000, guid: 58119f7e9f45c2944a0b18dd33378ffd, type: 3}
 --- !u!1 &2023519656
 GameObject:
   m_ObjectHideFlags: 0
