@@ -45,10 +45,22 @@ Terminology: "scene" = an environment inside `Assets/Scenes/Main.unity`
 - [ ] Per-scene walkers for warehouse / frl apartment3 / apartment 0 (studio lanes
       hit racks / walls there); balls (preset 4) fit all three.
 - [x] Batch runner (see "Batch runs"); verified with 3- and 2-line batches.
+      Permutations have 6 numbers since CameraMotion was added; older 5-number run
+      folders are from before the camera tilt.
 - [x] Captury pipeline on macOS with segment trimming; Haowen_001 waves added.
 - [x] Captury automation (suggest_segments, export --all, Sync menu, batch ranges,
       run previews); 16 predefined clips synced as Animation 6–21. Batch resume
       ("completed" flag in meta.json) verified.
+- [x] Static camera (`camera 2`) tilted 10° down: full body incl. feet in every frame
+      (verified over the 32 s captury test clip, lowest mask row 675/720).
+- [x] Camera motion as 6th permutation group `CameraMotion` (`DVO_CameraMotion`):
+      static / orbit (random radius 2.8–4 m, height 1.2–2 m, speed, direction) / swing
+      (pans 55–85° away so the human leaves the view, random holds). Handheld tremor is
+      applied on top (`DVM_HandheldTremor.SetBaseRotation`). Verified: orbit swept 419°
+      with the human always fully framed; swing took the human out of view ~35% of the run.
+- [x] Tools: `Python/events/export_masks.py` (per-frame binary masks of the human or any
+      label from data.mkv) and `Python/events/sample_video.py` (RGB | events | segmentation
+      review videos).
 - [x] Drone: `Objects/drone` set with `quad_drone` (`DVO_Drone`: random smooth path in a
       box above the human from the run seed, banking, spinning propellers, one id/bbox);
       presets 7 (drone) and 8 (studio balls + walkers + drone). Model/material/textures
@@ -102,7 +114,8 @@ instead of reordering, or existing numbers change meaning.
 | 1 | Objects (presets) | 0 studio balls + walkers · 1 none · 2 test objects · 3 city people + cars · 4 studio balls only · 5 studio walkers only · 6 apartment 0 TV · 7 drone · 8 studio balls + walkers + drone |
 | 2 | Animation | 0 captury test · 4 Haowen_001 wave_left · 5 Haowen_001 wave_right · 6–21 predefined captury clips (clap_hands … Wave, alphabetical) (1–3 reference missing files) |
 | 3 | Human Model | 0 SMPLX-mesh-neutral · 1 GenHuman |
-| 4 | Weather | 0 clear · 1 rain |
+| 4 | Weather | 0 clear · 1 rain (outdoor scenes only) |
+| 5 | CameraMotion | 0 static · 1 orbit (needs ~4 m free around the human: not in apartments) · 2 swing |
 
 All environments now contain the human at the origin. Object presets are tied to a
 scene's coordinates.

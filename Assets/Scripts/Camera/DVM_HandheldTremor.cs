@@ -28,6 +28,11 @@ public class DVM_HandheldTremor : DVMotion {
 		baseRot = transform.localRotation;
 	}
 
+	// for camera motions (DVO_CameraMotion) that move the camera: the tremor shakes around this orientation
+	public void SetBaseRotation(Quaternion worldRotation) {
+		baseRot = transform.parent != null ? Quaternion.Inverse(transform.parent.rotation) * worldRotation : worldRotation;
+	}
+
 	public override void UpdateMotion(ulong t) {
 		UpdateTremor(t / (double)DVConfig.timeScale);
 	}
